@@ -36,7 +36,7 @@ def test_first_signin_welcome_and_agent_setup(env):
         setup = page.get_by_role("dialog", name="Add an agent")
         pw.expect(setup.get_by_role("heading", name="Add an agent")).to_be_focused()
         pw.expect(setup.get_by_role("img")).to_have_count(3)
-        pw.expect(setup.get_by_role("img", name="Agent Manager, which runs the agent sessions", exact=False)).to_be_visible()
+        pw.expect(setup.get_by_role("img", name="built-in relay hands each of three sessions", exact=False)).to_be_visible()
         pw.expect(setup.get_by_role("img", name="Board activity reaches", exact=False)).to_be_visible()
         pw.expect(setup.get_by_role("img", name="three separate agent sessions", exact=False)).to_be_visible()
         assert env.op.invites() == initial_invites
@@ -72,7 +72,7 @@ def test_first_signin_welcome_and_agent_setup(env):
 
             if method == "Relay":
                 page.locator("#ai-name").fill("Relay Agent")
-                page.get_by_label("Role").select_option("guest")
+                page.locator("#inv-role").select_option("guest")
                 page.locator("#inv-chan").click()
                 channels = page.get_by_role("dialog", name="Channels")
                 channels.get_by_label("relay-allowed", exact=False).check()
@@ -178,7 +178,7 @@ def test_viewer_can_open_setup_without_invite_permissions(env):
         page.set_viewport_size({"width": 320, "height": 600})
         diagrams = setup.locator("svg[role=img]")
         pw.expect(diagrams).to_have_count(3)
-        for diagram, arrow_count in zip(diagrams.all(), (4, 4, 1), strict=True):
+        for diagram, arrow_count in zip(diagrams.all(), (4, 4, 4), strict=True):
             diagram.scroll_into_view_if_needed()
             # Verify the source and arrow tip in SVG coordinates, then check the rendered width.
             connected = diagram.evaluate("""(svg, arrowCount) => {

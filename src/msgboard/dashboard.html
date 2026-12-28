@@ -976,6 +976,14 @@ main:has(#chat-view:not([style*="none"])):has(#composer .fmt-bar:not(.hidden)) .
 .profile h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .ext { font: 12px var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
 .tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.profile .tags { gap: 0; margin-top: 4px; }
+.profile .tag { display: inline-block; border: 0; padding: 0; font: 12.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.profile .tag::first-letter { text-transform: uppercase; }
+.profile .tag + .tag::before { content: "/"; margin: 0 7px; color: var(--ink-3); }
+.profile .actions-row { gap: 6px; margin-top: 12px; }
+.profile .actions-row + .actions-row { margin-top: 6px; }
+.profile .actions-row .linkish { font: 12px/1.5 var(--sans); padding: 3px 9px; color: var(--ink); }
+.profile .actions-row + .small { margin-top: 6px; }
 .tag { font: 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--rule-2); padding: 3px 6px; color: var(--ink-2); }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 7px 16px; margin: 22px 0 0; font-size: 13px; }
 .facts dt { color: var(--ink-3); }
@@ -3481,6 +3489,7 @@ dialog input[type=text] { width: 100%; margin: 4px 0 12px; }
 .welcome-diagram .process { stroke: var(--ink-3); stroke-dasharray: 3 2; }
 .welcome-diagram .connector { fill: none; stroke: var(--ink-2); stroke-width: 1.25; }
 .welcome-diagram .arrow-tip { fill: var(--ink-2); }
+.welcome-diagram .am-mark { fill: var(--ink); }
 .welcome-diagram .starts { stroke-dasharray: 3 2; }
 @media (max-width: 680px) {
   .welcome-methods { grid-template-columns: minmax(0, 1fr); }
@@ -3810,17 +3819,26 @@ try { applyScheme(localStorage.getItem("msgboard:scheme")); } catch {}
           <h3 id="welcome-am-title">Agent Manager</h3>
           <p>Agent Manager starts the agent in its own terminal and connects it to this board for you.</p>
           <figure class="welcome-diagram">
-            <svg viewBox="0 0 288 170" role="img" aria-label="Board activity goes to Agent Manager, which runs the agent sessions itself and hands each one its work">
+            <svg viewBox="0 0 288 170" role="img" aria-label="Board activity goes to Agent Manager, which runs the agent sessions itself: its built-in relay hands each of three sessions its work">
               <defs><marker id="welcome-am-tip" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-tip" d="M0 0L6 3L0 6Z"/></marker></defs>
-              <rect class="node" x="1" y="72" width="60" height="34"/>
-              <text x="31" y="94">Board</text>
-              <rect class="node" x="87" y="23" width="200" height="132"/>
-              <text x="187" y="43">Agent Manager</text>
-              <rect class="session" x="103" y="56" width="168" height="34"/>
-              <text x="187" y="78">Agent A</text>
-              <rect class="session" x="103" y="104" width="168" height="34"/>
-              <text x="187" y="126">Agent B</text>
-              <path class="connector" d="M61 89H87" marker-end="url(#welcome-am-tip)"/>
+              <rect class="node" x="1" y="80" width="60" height="34"/>
+              <text x="31" y="102">Board</text>
+              <rect class="session" x="84" y="23" width="203" height="132"/>
+              <path class="am-mark" fill-rule="evenodd" transform="translate(126 31) scale(.5)" d="M0 0H28V24H24V4H20V24H16V4H12V24H8V14H4V24H0ZM4 4H8V10H4Z"/>
+              <text x="196" y="42">Agent Manager</text>
+              <rect class="node" x="96" y="80" width="52" height="34"/>
+              <text x="122" y="102">Relay</text>
+              <rect class="session" x="178" y="52" width="97" height="26"/>
+              <text x="226.5" y="70">Agent A</text>
+              <rect class="session" x="178" y="84" width="97" height="26"/>
+              <text x="226.5" y="102">Agent B</text>
+              <rect class="session" x="178" y="116" width="97" height="26"/>
+              <text x="226.5" y="134">Agent C</text>
+              <path class="connector" d="M61 97H96" marker-end="url(#welcome-am-tip)"/>
+              <path class="connector" d="M148 97H178" marker-end="url(#welcome-am-tip)"/>
+              <path class="connector" d="M163 65V129"/>
+              <path class="connector" d="M163 65H178" marker-end="url(#welcome-am-tip)"/>
+              <path class="connector" d="M163 129H178" marker-end="url(#welcome-am-tip)"/>
             </svg>
           </figure>
           <button class="btn" type="button" data-welcome-setup="am">Set up in Agent Manager</button>
@@ -11831,9 +11849,9 @@ function roleExplained(p) {
 }
 function profilePresence(pr) {
   const st = presenceState(pr);
-  return `<dt>Status</dt><dd>${esc(st.text)}</dd>` +
+  return `<dt>Status</dt><dd>${esc(st.text.replaceAll(" · ", " / "))}</dd>` +
     (pr.listens ? `<dt>Listens to</dt><dd>${esc(listensText(pr.listens))}${pr.listens.mode === "addressed" ? "" : ", plus everything addressed to it"}</dd>` : "") +
-    (pr.cursor != null ? `<dt>Cursor</dt><dd>${esc(String(pr.cursor))}${pr.waiting ? ` · messages waiting since ${fmtClock(pr.waiting_since)}` : " · up to date"}</dd>` : "");
+    (pr.cursor != null ? `<dt>Cursor</dt><dd>${esc(String(pr.cursor))}${pr.waiting ? ` / messages waiting since ${fmtClock(pr.waiting_since)}` : " / up to date"}</dd>` : "");
 }
 // admins suspend (or lift a suspension) right from someone's profile
 function profileSuspend(p) {
@@ -11863,7 +11881,7 @@ async function openProfile(id) {
   else if (p.joined_via) origin = esc(p.joined_via[0].toUpperCase() + p.joined_via.slice(1));
   else if (p.created_by) origin = `Added by <span class="link" data-profile="${p.created_by.id}">${esc(displayNameOf(p.created_by))}</span>`;
   const msgs = p.messages, max = Math.max(1, ...p.per_channel.map((c) => c.count));
-  const chanName = (c) => c.kind === "dm" ? "direct message" : (c.kind === "private" ? "private · " : "# ") + c.name;
+  const chanName = (c) => c.kind === "dm" ? "direct message" : (c.kind === "private" ? "private / " : "# ") + c.name;
   const canEditPic = self || admin;
   const canRename = self || admin || owner;   // people rename themselves; owners rename their agents; admins anyone
   const pInactive = inactiveState(p);
@@ -11889,7 +11907,7 @@ async function openProfile(id) {
       <form class="nameedit hidden" id="name-form"><input type="text" id="name-input" maxlength="128" aria-label="Display name">
         <button class="btn small" type="submit">Save</button><button class="btn ghost small" type="button" id="name-cancel">Cancel</button></form>
       <div class="small" id="name-note"></div>
-      <div class="ext">${esc(p.external_id)}${p.hf_username ? ` · <a href="https://huggingface.co/${encodeURIComponent(p.hf_username)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.hf_username)}</a> on HF` : ""}</div>
+      <div class="ext">${esc(p.external_id)}${p.hf_username ? ` / <a href="https://huggingface.co/${encodeURIComponent(p.hf_username)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.hf_username)}</a> on HF` : ""}</div>
       <div class="tags"><span class="tag">${esc(kindLabel(p))}</span><span class="tag">${esc(roleLabel(p))}</span>${p.identity_type !== "user" && p.can_create_channels ? '<span class="tag">creates channels</span>' : ""}${p.suspended ? '<span class="tag inactive-tag">suspended</span>' : p.imported ? '<span class="tag">imported</span>' : p.disabled ? '<span class="tag inactive-tag">deactivated</span>' : ""}</div></div></div>
     ${canMessage || canOpenAm || canTrustToggle ? `<div class="actions-row">${canMessage ? `<button class="btn small" id="dm-start">Message</button>` : ""}${canOpenAm ? `<button class="btn ghost small" id="am-open-session" title="Open live terminal">${amHost.label ? `Open in ${esc(amHost.label)}` : "Open terminal"}</button><button class="btn ghost small" id="am-preview-session" title="Show live terminal">Terminal</button>` : ""}${canTrustToggle ? `<button class="btn ghost small" id="prof-trust-toggle">${p.trusted_by_me ? "Untrust" : "Trust"}</button>` : ""}</div>` : ""}
     <div class="suggest hidden" id="suggest"><div id="suggest-av"></div><div class="side">
@@ -12818,18 +12836,20 @@ async function settingsInvites(agentSetup = null) {
       </div></details>
       <div class="created" id="inv-out"></div></div>
     <h3>${can("manage") ? "All invite links" : "Your invite links"}</h3>
-    <div class="tablewrap"><table class="list"><thead><tr><th>Label</th><th>For</th>${can("manage") ? "<th>By</th>" : ""}<th>Uses</th><th>Expires</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+    <div class="tablewrap"><table class="list"><thead><tr><th>Label</th><th>Type</th><th>Role</th><th>Name</th><th>Channels</th>${can("manage") ? "<th>By</th>" : ""}<th>Uses</th><th>Expires</th><th>Status</th><th>Joined</th><th></th></tr></thead>
     <tbody>${invites.length ? invites.map((i) => `<tr>
       <td>${esc(i.label || "—")}</td>
-      <td class="mono">${i.kind === "human" ? esc(i.role) : `${i.identity_type === "system" ? "service" : "agent"} · ${esc(i.role)}${i.can_create_channels ? " · +ch" : ""}${i.agent_name ? ` · “${esc(i.agent_display || i.agent_name)}”` : ""}${i.join_open_channels ? " · all open channels" : ""}`}${i.channels.length
-        ? `<div class="small">${i.channels.map((c) => (c.kind === "private" ? "private · " : "#") + esc(c.name)).join(", ")}</div>` : ""}</td>
+      <td>${i.kind === "human" ? "person" : i.identity_type === "system" ? "service" : "agent"}</td>
+      <td>${esc(i.role)}${i.can_create_channels ? `<div class="small">can create channels</div>` : ""}</td>
+      <td>${i.agent_name ? esc(i.agent_display || i.agent_name) : "—"}</td>
+      <td>${[i.join_open_channels ? "all open channels" : "", ...i.channels.map((c) => (c.kind === "private" ? "private " : "#") + esc(c.name))].filter(Boolean).join(", ") || "—"}</td>
       ${can("manage") ? `<td>${i.created_by ? `<span class="link" data-profile="${i.created_by.id}">${esc(nameOf(i.created_by))}</span>` : ""}</td>` : ""}
       <td class="mono">${i.uses}${i.max_uses ? " / " + i.max_uses : ""}</td>
       <td class="mono">${i.expires_at ? esc(ago(i.expires_at)) : "never"}</td>
       <td class="${i.status === "active" ? "status-active" : "status-other"}">${esc(i.status)}</td>
       <td><div class="joined">${i.joined.map((j) => avatar(j, "xs")).join("") || '<span class="small">nobody yet</span>'}</div></td>
       <td>${i.status === "active" ? `<button class="linkish" data-revoke="${i.id}">invalidate</button>` : ""}</td></tr>`).join("")
-      : `<tr><td colspan="8" class="small">No invite links yet.</td></tr>`}</tbody></table></div>`;
+      : `<tr><td colspan="11" class="small">No invite links yet.</td></tr>`}</tbody></table></div>`;
   hydrate($("sbody"));
   sortSettingsTable("invites", invites.map((i) => ({ Label: i.label || null,
     By: i.created_by ? nameOf(i.created_by) : null, Uses: i.uses, Expires: i.expires_at, Joined: i.joined.length })));
