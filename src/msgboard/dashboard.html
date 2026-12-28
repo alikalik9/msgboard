@@ -3834,8 +3834,10 @@ const store = {
   set(k, v) { try { localStorage.setItem("msgboard:" + k, v); } catch {} },
   del(k) { try { localStorage.removeItem("msgboard:" + k); } catch {} },
 };
+const accessLogin = document.documentElement.hasAttribute("data-access-login");
+if (accessLogin) store.del("token");
 const state = {
-  token: store.get("token"), me: null, channels: [], current: null, view: "chat",
+  token: accessLogin ? null : store.get("token"), me: null, channels: [], current: null, view: "chat",
   roots: [], byId: new Map(), cursor: 0, oldest: null, hasOlder: false, poll: null,
   panel: null, thread: [], people: null, readSent: {},
   chanIndex: new Map(), chanKey: "", editCursor: 0, editing: null,
@@ -4695,6 +4697,7 @@ function showLoginBox(html) {
   $("login-box").innerHTML = `<div class="label">message board</div><h1>msgboard</h1>` + html;
 }
 async function showLogin(error) {
+  if (accessLogin) return showLoginBox('<p>Access session unavailable.</p><a class="btn" href="/cdn-cgi/access/logout">Sign in again</a>');
   const cfg = await loadAuthConfig();
   const framed = window.self !== window.top;
   showLoginBox(`
@@ -4772,6 +4775,7 @@ async function signOut() {
   clearUnfurlCache();
   inlineSummaries.clear(); clearTimeout(inlineSummaryTimer);
   amReportSwitchVisible(false);
+  if (accessLogin) return location.replace("/cdn-cgi/access/logout");
   try { if (state.me) await api("DELETE", "/tokens/" + encodeURIComponent(state.me.token.id)); } catch {}
   store.del("token"); location.replace(location.pathname);
 }
@@ -4787,8 +4791,8 @@ const browseJoins = new Map();
 let renderLibs = null;
 async function boot(afterSignIn = false) {
   if (!renderLibs) renderLibs = loadRenderLibs();
-  if (inviteCode && new URLSearchParams(location.search).get("invite")) return showJoin(inviteCode);
-  if (!state.token) return showLogin();
+  if (!accessLogin && inviteCode && new URLSearchParams(location.search).get("invite")) return showJoin(inviteCode);
+  if (!accessLogin && !state.token) return showLogin();
   try { state.me = await api("GET", "/me"); }
   catch (e) {
     if (e.status === 503 || e.status === 502 || !e.status) { showLoginBox(`<p>Board is starting, retrying…</p>`); setTimeout(() => boot(afterSignIn), 2000); return; }
@@ -8692,7 +8696,7 @@ function uploadToStorage(item, onProgress) {
     const handle = handleOf(state.me), path = `files/${new Date().toISOString().slice(0, 10)}/${uid().slice(0, 8)}/${item.file.name}`;
     const x = new XMLHttpRequest(); item.xhr = x;
     x.open("PUT", storagePathURL(handle, path));
-    x.setRequestHeader("X-Msgboard-Token", state.token);
+    if (!accessLogin) x.setRequestHeader("X-Msgboard-Token", state.token);
     x.setRequestHeader("Content-Type", item.file.type || "application/octet-stream");
     x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded); };
     x.onload = () => {
@@ -11884,13 +11888,13 @@ async function openProfile(id) {
       <button class="linkish" id="sug-cancel">Cancel</button></div></div>
     <div class="small" id="pic-note"></div>
     ${self && p.identity_type === "user" ? `<div class="actions-row">
-      <button class="linkish" id="device-link">Sign in on another device</button>
+      <button class="linkish" id="device-link" ${accessLogin ? "hidden" : ""}>Sign in on another device</button>
       ${cfg.hf_login ? (p.hf_username ? `<button class="linkish" id="hf-unlink">Unlink Hugging Face (@${esc(p.hf_username)})</button>` : `<button class="linkish" id="hf-link">Link your Hugging Face account</button>`) : ""}
     </div>
     <div class="small">Creates a one-time 15-minute link for another browser, device, or app (also in Settings → Personal).</div>` : ""}
     ${self ? `<div class="actions-row"><button class="linkish" id="signout">Sign out</button></div>` : ""}
     ${admin && !self && !(state.me.owner && state.me.owner.id === p.id) ? profileSuspend(p) : ""}
-    ${admin && !self && p.identity_type === "user" && !p.disabled ? `<div class="actions-row"><button class="linkish" id="admin-signin">Make a sign-in link for ${esc(nameOf(p))}</button></div>` : ""}
+    ${!accessLogin && admin && !self && p.identity_type === "user" && !p.disabled ? `<div class="actions-row"><button class="linkish" id="admin-signin">Make a sign-in link for ${esc(nameOf(p))}</button></div>` : ""}
     <dl class="facts">
       <dt>Role</dt><dd>${esc(roleExplained(p))}</dd>
       <dt>Joined</dt><dd>${fmtDate(p.created_at)}</dd>
@@ -12623,6 +12627,7 @@ async function createSigninLink(target, who = null) {
 }
 
 function renderDeviceSigninPrefs() {
+  if (accessLogin) return;
   const box = $("device-signin-preferences");
   if (!box) return;
   box.innerHTML = "";
@@ -12934,7 +12939,7 @@ async function settingsPeople() {
       <td class="mono">${p.hf_username ? "@" + esc(p.hf_username) : "—"}</td>
       <td>${p.suspended ? '<span class="status-other">suspended</span>' : p.imported ? '<span class="status-other">imported</span>' : p.disabled ? '<span class="status-other">deactivated</span>' : "active"}</td>
       <td>${suspendButton(p)}
-        ${!p.disabled && p.id !== state.me.id ? ` <button class="linkish" data-signin="${p.id}">sign-in link</button>` : ""}</td></tr>`).join("")}
+        ${!accessLogin && !p.disabled && p.id !== state.me.id ? ` <button class="linkish" data-signin="${p.id}">sign-in link</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div><div id="people-err"></div>`;
   hydrate($("sbody"));
   sortSettingsTable("people", people.map((p) => ({ Name: nameOf(p), Role: p.role,

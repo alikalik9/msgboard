@@ -1620,8 +1620,15 @@ def create_app(board: Board, dashboard: bool = True) -> FastAPI:
     if dashboard:
         page = Path(__file__).with_name("dashboard.html")
 
+        if os.getenv("MSGBOARD_ACCESS_LOGIN") == "1":
+            access_page = page.read_text().replace('<html lang="en">', '<html lang="en" data-access-login>', 1)
+        else:
+            access_page = None
+
         @app.get("/", include_in_schema=False)
         async def dashboard_page():
+            if access_page is not None:
+                return Response(access_page, media_type="text/html", headers={"Cache-Control": "private, no-store"})
             return FileResponse(page, media_type="text/html",
                                 headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"})
 
@@ -1629,6 +1636,8 @@ def create_app(board: Board, dashboard: bool = True) -> FastAPI:
         async def dashboard_embedded():
             """The dashboard as a tab inside another board. Boards load other boards hidden from this path, so an older
             board that predates tabs answers 404 here and never runs (or marks anything read) behind another tab."""
+            if access_page is not None:
+                return Response(access_page, media_type="text/html", headers={"Cache-Control": "private, no-store"})
             return FileResponse(page, media_type="text/html",
                                 headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"})
 
