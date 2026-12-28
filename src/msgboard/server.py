@@ -1617,11 +1617,18 @@ def create_app(board: Board, dashboard: bool = True) -> FastAPI:
             await anyio.to_thread.run_sync(lambda: board.storage.delete(keys))
         return out
 
+    if os.getenv("MSGBOARD_CANVAS_CHANNEL"):
+        from board_access.canvas import attach
+        attach(app, authn, db, int(os.environ["MSGBOARD_CANVAS_CHANNEL"]), _json_body)
+
     if dashboard:
         page = Path(__file__).with_name("dashboard.html")
 
         if os.getenv("MSGBOARD_ACCESS_LOGIN") == "1":
             access_page = page.read_text().replace('<html lang="en">', '<html lang="en" data-access-login>', 1)
+            if os.getenv("MSGBOARD_CANVAS_CHANNEL"):
+                access_page = access_page.replace('data-access-login>', 'data-access-login data-canvas="'
+                                                  + str(int(os.environ["MSGBOARD_CANVAS_CHANNEL"])) + '">', 1)
         else:
             access_page = None
 

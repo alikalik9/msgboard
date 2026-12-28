@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban · msgboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafaf8;color:#202723;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button,a,select{cursor:pointer}button{border:none;background:none;padding:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}button:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #5997eb;outline-offset:2px}
+nav,.row,.tools,footer,.head,.title{display:flex;align-items:center;gap:12px}
+nav{height:62px;background:white;border-bottom:1px solid #e6e9e6;padding:0 3vw}
+.brand{font-size:20px;letter-spacing:-.9px;font-weight:750;display:flex;align-items:center;gap:9px}
+.logo{display:flex;gap:3px;background:#193f36;border-radius:8px;padding:7px;width:29px;height:29px}
+.logo i{background:#a9efc3;width:3px;border-radius:3px}.logo i:nth-child(2){height:60%}.logo i:last-child{height:80%}
+.spacer{flex:1}.dim,small{color:#69736f}.divider{color:#c4c9c7}main{padding:30px 3vw 18px}
+h1{font-size:clamp(28px,3vw,40px);font-weight:680;letter-spacing:-1.6px;line-height:1.15;margin:0 0 7px}
+.tools{flex-wrap:wrap;margin:23px 0 19px;gap:8px}.pill,.action,input,select,textarea{border-radius:9px;padding:9px 13px;border:1px solid #dfe3df;background:white;min-width:0}
+.action{background:#193f36;color:white;border:1px solid #193f36;font-weight:600;white-space:nowrap}.action:hover{background:#2c594d}
+.tools input{width:240px}.tools select{max-width:180px}.tools button{font-size:18px;line-height:21px}
+#lanes{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:13px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;min-height:calc(100dvh - 258px);align-items:stretch}
+section{scroll-snap-align:start;background:color-mix(in srgb,var(--tone) 5%,#f6f7f5);border-radius:15px;min-height:320px;padding:11px;transition:background .15s}
+section.over{outline:2px solid var(--tone);outline-offset:-2px;background:color-mix(in srgb,var(--tone) 13%,white)}
+.head{padding:4px 3px 14px;gap:8px;font-weight:640;font-size:15px}
+.head svg{width:19px;height:19px;stroke:var(--tone);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.count{font-size:12px;border-radius:8px;padding:1px 7px;background:#ffffffa8;color:#5e6664}
+.plus{font:21px/1 sans-serif;width:28px;height:28px;border-radius:7px;color:#58635f}.plus:hover{background:white}
+article{border-radius:12px;background:white;border:1px solid #182a2012;box-shadow:0 2px 3px #162b2308,0 5px 16px #162b2304;padding:15px;margin-bottom:10px;overflow-wrap:anywhere;cursor:grab}
+article:hover{box-shadow:0 4px 16px #20352f12;border-color:#bacbc2}article.drag{opacity:.42}
+.meta{color:#717b76;font-size:12px;display:flex;justify-content:space-between}
+article b{display:block;font-size:16px;line-height:1.35;letter-spacing:-.25px;margin:12px 0 5px}
+article p{font-size:13px;color:#626c67;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+footer{margin-top:17px;font-size:12px;gap:6px;color:#55605a}footer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{display:inline-grid;place-items:center;min-width:25px;height:25px;background:#e1eee7;color:#235b45;border-radius:50%;font-weight:650;font-size:12px}
+.add{display:block;padding:12px 4px;color:#62706a;width:100%;border-radius:10px;border:1px dashed #25393128;font-size:13px}.add:hover{background:#ffffffa1}
+dialog{inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(510px,100%);max-width:100%;border:0;padding:24px;color:inherit;box-shadow:-12px 0 60px #10231e15;overflow:auto}
+dialog::backdrop{background:#15292140;backdrop-filter:blur(2px)}
+h2{font-size:24px;line-height:1.27;letter-spacing:-.6px;margin:20px 0 10px;overflow-wrap:anywhere}
+label{display:block;flex:1;min-width:0;font-size:13px;font-weight:550;margin-bottom:14px}
+label>*{display:block;width:100%;font-size:14px;margin-top:5px;font-weight:400}textarea{resize:vertical;display:block;width:100%;margin-bottom:12px}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.body a{color:#2060a5;text-decoration:underline}
+.reply{border-top:1px solid #e5e9e6;padding:17px 0}.reply .body{margin:6px 0 0}
+#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);padding:11px 20px;background:#223e35;color:white;border-radius:10px;z-index:5}
+.error{color:#a22632}button:disabled{opacity:.55;cursor:default}
+@media(max-width:750px){main{padding:22px 14px}nav{padding:0 14px;height:54px}.title{gap:4px}.tools input{flex:1;width:90px}.tools select{max-width:126px}.tools{margin-top:17px}.tools .spacer,nav .dim,nav .divider{display:none}#lanes{grid-template-columns:repeat(5,min(82vw,320px));gap:10px}.action{padding:9px 12px}dialog{padding:18px}}
+</style>
+<nav><a class="brand" href="/"><span class="logo"><i></i><i></i><i></i></span>msgboard</a><span class="divider">/</span><span class="dim" id="channel"></span><span class="spacer"></span><a href="/">Zum Chat ↗</a></nav>
+<main>
+<div class="title"><div><h1>Agent Board</h1><div class="dim" id="summary" aria-live="polite">Karten werden geladen …</div></div><div class="spacer"></div><button class="action" id="new">＋ Neue Karte</button></div>
+<div class="tools"><input type="search" id="query" placeholder="Karten durchsuchen" aria-label="Karten durchsuchen"><select id="filter" aria-label="Zuständigkeit"><option value="*">Alle Personen</option></select><div class="spacer"></div><button id="refresh" class="pill" aria-label="Aktualisieren" title="Aktualisieren">↻</button></div>
+<div id="lanes"></div>
+</main>
+<dialog id="drawer" aria-label="Karte"><div class="row"><button id="close" class="pill">← Zurück</button><div class="spacer"></div><button id="copy" class="pill">Link kopieren</button></div><div id="detail"></div><p id="error" class="error" role="alert"></p></dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stages=[
+ ['inbox','Eingang','#5e7188','M3 13 6 5h12l3 8v6H3z M3 13h5l2 3h4l2-3h5'],
+ ['doing','In Arbeit','#3679dc','M12 3a9 9 0 1 1-9 9 M12 7v5l3 2 M4 8l1-1 M8 4l1-.5'],
+ ['questions','Rückfragen','#c47a19','M21 11a9 8 0 0 1-9 8l-7 2 1-4a9 8 0 1 1 15-6 M10 9a2 2 0 1 1 3 2l-1 1 M12 15h.1'],
+ ['review','Abnahme','#8258c9','M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+ ['done','Erledigt','#19865d','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6']
+];
+let board,drag,selected,timer,generation=0;
+const date=t=>new Date(t*1000).toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+const ownerOptions=()=>[...new Set(['Alek','Muse','Codex','Claude Code','OpenCode',...board.cards.map(c=>c.owner).filter(Boolean)])];
+function notify(msg){clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=msg;timer=setTimeout(()=>$('notice').hidden=true,4500)}
+function fail(e){if($('drawer').open)$('error').textContent=e.message;else notify(e.message)}
+async function api(path,method='GET',body,key){
+ const headers={'Content-Type':'application/json'};if(key)headers['Idempotency-Key']=key;
+ const r=await fetch('/v1/'+path,{method,headers,body:JSON.stringify(body),cache:'no-store'});
+ if(!r.ok||r.redirected)throw Error(r.status===409?'Die Karte wurde geändert. Bitte erneut öffnen.':r.status===403?'Kein Zugriff. Bitte neu anmelden.':'Anfrage fehlgeschlagen ('+r.status+'). Bitte aktualisieren.');
+ return r.json()
+}
+function render(){
+ const q=$('query').value.toLowerCase(),f=$('filter').value;
+ const cards=board.cards.filter(c=>(f==='*'||f===c.owner)&&[c.body,c.owner,c.author,'#'+c.id].join(' ').toLowerCase().includes(q));
+ const n=cards.filter(c=>c.stage==='done').length;
+ $('summary').textContent=(cards.length-n)+' offen · '+n+' erledigt'+(cards.length!==board.cards.length?' · gefiltert':'');
+ $('channel').textContent='#'+board.name;$('new').disabled=!board.writable;
+ $('lanes').innerHTML=stages.map(([id,label,color,icon])=>{
+  const list=cards.filter(c=>c.stage===id);
+  return '<section data-stage="'+id+'" style="--tone:'+color+'"><div class="head"><svg viewBox="0 0 24 24"><path d="'+icon+'"/></svg>'+label+'<span class="count">'+list.length+'</span><span class="spacer"></span><button class="plus" aria-label="Karte in '+label+' erstellen">+</button></div>'+list.map(card).join('')+'<button class="add">＋ Karte hinzufügen</button></section>'
+ }).join('');
+}
+function card(c){
+ const [title,...body]=c.body.split('\n'),owner=c.owner||'Nicht zugewiesen';
+ return '<article draggable="'+board.writable+'" tabindex="0" role="button" data-id="'+c.id+'"><div class="meta"><span>#'+c.id+'</span><span>'+date(Math.max(c.created_at,c.updated||0,c.last_reply||0))+'</span></div><b>'+esc(title.slice(0,160)||'Anhang')+'</b><p>'+esc(body.join(' '))+'</p><footer><span class="avatar">'+esc(c.owner.slice(0,1)||'–')+'</span><span>'+esc(owner)+'</span><span class="spacer"></span><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none"><path d="M2 2h12v9H8l-4 3v-3H2z"/></svg>'+c.replies+'</footer></article>'
+}
+async function load(){
+ const seq=++generation,data=await api('canvas');if(seq!==generation)return;
+ const f=$('filter').value;board=data;
+ $('filter').innerHTML='<option value="*">Alle Personen</option><option value="">Nicht zugewiesen</option>'+ownerOptions().map(x=>'<option>'+esc(x)+'</option>').join('');
+ $('filter').value=f;if($('filter').selectedIndex<0)$('filter').value='*';render()
+}
+const lane=e=>e.target.closest('section'),item=e=>e.target.closest('article');
+$('lanes').ondragstart=e=>{const el=item(e);if(!el)return;drag=board.cards.find(c=>c.id===+el.dataset.id);e.dataTransfer.setData('text/plain',el.dataset.id);el.classList.add('drag')};
+function clearDrag(){document.querySelectorAll('.over,.drag').forEach(el=>el.classList.remove('drag','over'));drag=null}
+$('lanes').ondragend=clearDrag;
+$('lanes').ondragover=e=>{if(!drag||!lane(e))return;e.preventDefault();document.querySelectorAll('section').forEach(el=>el.classList.toggle('over',el===lane(e)))};
+$('lanes').ondrop=async e=>{
+ e.preventDefault();const c=drag,s=lane(e)?.dataset.stage;clearDrag();if(!c||!s||s===c.stage)return;
+ try{await api('canvas','PATCH',{id:c.id,version:c.version,stage:s});await load()}catch(e){fail(e);load().catch(fail)}
+};
+$('lanes').onclick=e=>{if(item(e))openCard(+item(e).dataset.id);else if(e.target.closest('button'))create(lane(e).dataset.stage)};
+$('lanes').onkeydown=e=>{if(item(e)&&['Enter',' '].includes(e.key)){e.preventDefault();openCard(+item(e).dataset.id)}};
+function fields(stage,owner){
+ return '<div class="row"><label>Status<select id="stage">'+stages.map(([s,l])=>'<option value="'+s+'" '+(stage===s?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Zuständig<input id="owner" maxlength="48" placeholder="Offen" list="agents" value="'+esc(owner)+'"></label></div><datalist id="agents">'+ownerOptions().map(x=>'<option>'+esc(x)+'</option>').join('')+'</datalist>'
+}
+function show(id){
+ selected=id;$('error').textContent='';$('copy').hidden=!id;
+ if(!$('drawer').open)$('drawer').showModal();$('drawer').scrollTop=0;
+ history.replaceState(null,'',id?'#'+id:location.pathname)
+}
+$('drawer').onclose=()=>{selected=null;history.replaceState(null,'',location.pathname)};
+$('close').onclick=()=>$('drawer').close();
+$('copy').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>$('copy').textContent='Kopiert').catch(fail);
+function create(stage){
+ if(!board?.writable)return;
+ show(null);
+ $('detail').innerHTML='<h2>Neue Karte</h2><form id="form"><label>Titel<input id="subject" required maxlength="160" placeholder="Was soll passieren?"></label><label>Beschreibung<textarea rows="6" id="body" placeholder="Kontext, Links und gewünschtes Ergebnis"></textarea></label>'+fields(stage,'')+'<button class="action">Karte erstellen</button></form>';
+ $('subject').focus();const key=crypto.randomUUID();
+ $('form').onsubmit=async e=>{
+  e.preventDefault();const title=$('subject').value.trim(),stage=$('stage').value,owner=$('owner').value.trim();
+  if(!title)return;const btn=e.submitter;btn.disabled=true;let created;
+  try{
+   created=await api('channels/'+board.channel+'/messages','POST',{body:[title,$('body').value.trim()].filter(Boolean).join('\n\n')},key);
+   if(stage!=='inbox'||owner)await api('canvas','PATCH',{id:created.id,stage,owner,version:0});
+   $('drawer').close();$('filter').value='*';$('query').value='';await load();
+   document.querySelector('[data-id="'+created.id+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }catch(err){if(created){$('drawer').close();notify('Karte #'+created.id+' erstellt. Status und Zuständigkeit prüfen.');load().catch(fail)}else fail(err)}finally{btn.disabled=false}
+ }
+}
+function format(text){
+ return String(text).split(/(https?:\/\/[^\s<>"']+)/gi).map(s=>/^https?:\/\//i.test(s)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(s)+'">'+esc(s)+'</a>':esc(s)).join('')
+}
+async function openCard(id){
+ const c=board.cards.find(c=>c.id===id);if(!c)return notify('Karte nicht gefunden');
+ show(id);$('copy').textContent='Link kopieren';$('detail').textContent='Thread wird geladen …';
+ try{
+ let messages=[],page,cursor=0;
+ do{page=await api('channels/'+board.channel+'/messages?thread='+id+'&after='+cursor);messages.push(...page.messages);cursor=page.next_cursor}while(page.has_more);
+ if(selected!==id)return;
+ const [root,...replies]=messages,[title,...body]=root.body.split('\n');
+ $('detail').innerHTML='<h2>'+esc(title)+'</h2><small>#'+id+' · '+esc(root.sender.external_id)+' · '+date(root.created_at)+'</small><p class="body">'+format(body.join('\n').trim())+'</p>'+fields(c.stage,c.owner)+'<button class="action" id="save">Änderungen speichern</button><h3>Thread · '+replies.length+'</h3>'+replies.map(m=>'<div class="reply"><b>'+esc(m.sender.external_id)+'</b> · <small>'+date(m.created_at)+'</small><p class="body">'+format(m.body)+'</p></div>').join('')+'<form id="reply"><textarea required id="answer" rows="3" aria-label="Antwort" placeholder="Antwort schreiben …"></textarea><button class="action">Antworten</button></form>';
+ $('save').onclick=async()=>{try{await api('canvas','PATCH',{id,version:c.version,stage:$('stage').value,owner:$('owner').value.trim()});$('drawer').close();await load()}catch(e){fail(e);load().catch(fail)}};
+ const key=crypto.randomUUID();
+ $('reply').onsubmit=async e=>{e.preventDefault();const body=$('answer').value.trim();if(!body)return;const btn=e.submitter;btn.disabled=true;
+ try{await api('channels/'+board.channel+'/messages','POST',{body,reply_to:id},key);await load();if(selected===id){await openCard(id);$('answer')?.focus()}}catch(err){fail(err)}finally{btn.disabled=false}};
+ }catch(e){fail(e)}
+}
+$('new').onclick=()=>create('inbox');$('query').oninput=render;$('filter').onchange=render;
+$('refresh').onclick=()=>load().catch(fail);
+load().then(()=>{if(/^#\d+$/.test(location.hash))openCard(+location.hash.slice(1))}).catch(e=>{$('summary').textContent=e.message});
+window.addEventListener('focus',()=>{if(!$('drawer').open&&!drag)load().catch(fail)});
+</script>
+</html>
