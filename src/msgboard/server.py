@@ -59,6 +59,10 @@ class Database:
     def __init__(self, path: Path):
         self.path = path
         self._writer_conn = dbmod.connect(path)
+        self.delivery = None
+        if os.getenv("MSGBOARD_WEBHOOK_URL"):
+            from board_access.hooks import Delivery
+            self.delivery = Delivery(self._writer_conn)
         self._writer = ThreadPoolExecutor(1, thread_name_prefix="msgboard-writer")
         self._readers = ThreadPoolExecutor(LIMITS.reader_threads, thread_name_prefix="msgboard-reader")
         self._local = threading.local()
@@ -124,7 +128,10 @@ class Database:
         conn = self._writer_conn
         conn.execute("BEGIN IMMEDIATE")
         try:
+            capture = self.delivery and self.delivery.capture(conn, fn, args)
             result = fn(conn, *args)
+            if capture:
+                self.delivery.record(conn, fn, args, result)
         except BaseException:
             conn.execute("ROLLBACK")
             raise
@@ -140,6 +147,8 @@ class Database:
         try:
             loop = asyncio.get_running_loop()
             result = await loop.run_in_executor(self._writer, self._run_write, fn, args)
+            if self.delivery and self.delivery.relevant(fn):
+                self.delivery.signal.set()
             self.generation += 1
             if fn not in AUTH_SAFE_WRITES:
                 self.auth_cache.clear()
@@ -413,12 +422,18 @@ def create_app(board: Board, dashboard: bool = True) -> FastAPI:
         board.presence.sample(time.time())
         task = asyncio.create_task(board.presence_loop())
         task_notice_task = asyncio.create_task(board.task_notice_loop())
+        delivery = board.db.delivery
+        worker = asyncio.create_task(delivery.run(board.db)) if delivery else None
         try:
             yield
         finally:
             board.begin_shutdown()
             task.cancel()
             task_notice_task.cancel()
+            if worker:
+                worker.cancel()
+                with suppress(asyncio.CancelledError):
+                    await worker
             with suppress(asyncio.CancelledError):
                 await task
             with suppress(asyncio.CancelledError):
