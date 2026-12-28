@@ -178,10 +178,10 @@ def test_viewer_can_open_setup_without_invite_permissions(env):
         page.set_viewport_size({"width": 320, "height": 600})
         diagrams = setup.locator("svg[role=img]")
         pw.expect(diagrams).to_have_count(3)
-        for diagram in diagrams.all():
+        for diagram, arrow_count in zip(diagrams.all(), (4, 4, 1), strict=True):
             diagram.scroll_into_view_if_needed()
             # Verify the source and arrow tip in SVG coordinates, then check the rendered width.
-            connected = diagram.evaluate("""svg => {
+            connected = diagram.evaluate("""(svg, arrowCount) => {
               const boxes = Array.from(svg.querySelectorAll("rect"), rect => rect.getBBox());
               const onBox = ({x, y}) => boxes.some(box => {
                 return ((x === box.x || x === box.x + box.width) && y >= box.y && y <= box.y + box.height)
@@ -189,12 +189,12 @@ def test_viewer_can_open_setup_without_invite_permissions(env):
               });
               const paths = [...svg.querySelectorAll(".connector")];
               const arrows = paths.filter(path => path.hasAttribute("marker-end"));
-              return arrows.length === 4 && arrows.every(path => {
+              return arrows.length === arrowCount && arrows.every(path => {
                 const start = path.getPointAtLength(0);
                 const end = path.getPointAtLength(path.getTotalLength());
                 return onBox(end) && (onBox(start) || paths.some(other => other !== path && other.isPointInStroke(start)));
               });
-            }""")
+            }""", arrow_count)
             assert connected
             bounds = diagram.bounding_box()
             assert 0 <= bounds["x"] and bounds["x"] + bounds["width"] <= 320

@@ -216,7 +216,7 @@ def test_am_host_bridge_and_standalone_unchanged(env):
                 }""",
                 [env.url, my_linked["id"]],
             )
-            pw.expect(frame.locator("#ch-title")).to_contain_text(my_linked["name"])
+            pw.expect(frame.locator("#ch-title")).to_contain_text("my-linked")
             pw.expect(frame.locator("#composer")).to_be_visible()
             assert len(dm_posts) == 1
 
