@@ -980,9 +980,10 @@ main:has(#chat-view:not([style*="none"])):has(#composer .fmt-bar:not(.hidden)) .
 .profile .tag { display: inline-block; border: 0; padding: 0; font: 12.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
 .profile .tag::first-letter { text-transform: uppercase; }
 .profile .tag + .tag::before { content: "/"; margin: 0 7px; color: var(--ink-3); }
-.profile .actions-row { gap: 6px; margin-top: 12px; }
-.profile .actions-row + .actions-row { margin-top: 6px; }
-.profile .actions-row .linkish { font: 12px/1.5 var(--sans); padding: 3px 9px; color: var(--ink); }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.profile-actions:empty { display: none; }
+.profile-actions .actions-row { display: contents; }
+.profile .actions-row .linkish { font: 12px var(--sans); padding: 3px 9px; color: var(--ink); }
 .profile .actions-row + .small { margin-top: 6px; }
 .tag { font: 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--rule-2); padding: 3px 6px; color: var(--ink-2); }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 7px 16px; margin: 22px 0 0; font-size: 13px; }
@@ -11856,7 +11857,7 @@ function profilePresence(pr) {
 // admins suspend (or lift a suspension) right from someone's profile
 function profileSuspend(p) {
   const s = p.suspension;
-  if (!s) return p.disabled ? "" : `<div class="actions-row"><button class="linkish" id="prof-suspend">Suspend ${esc(nameOf(p))}</button></div>`;
+  if (!s) return p.disabled ? "" : `<div class="actions-row"><button class="linkish" id="prof-suspend" title="Suspend ${esc(nameOf(p))}" aria-label="Suspend ${esc(nameOf(p))}">Suspend</button></div>`;
   const why = s.via ? `with their owner <span class="link" data-profile="${s.via.id}">${esc(nameOf(s.via))}</span>`
     : s.reason ? `“${esc(s.reason)}”` : "no reason given";
   return `<div class="actions-row"><span class="small">Suspended ${fmtDate(s.at)}${s.by ? ` by ${esc(nameOf(s.by))}` : ""}: ${why}</span>
@@ -11909,20 +11910,21 @@ async function openProfile(id) {
       <div class="small" id="name-note"></div>
       <div class="ext">${esc(p.external_id)}${p.hf_username ? ` / <a href="https://huggingface.co/${encodeURIComponent(p.hf_username)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.hf_username)}</a> on HF` : ""}</div>
       <div class="tags"><span class="tag">${esc(kindLabel(p))}</span><span class="tag">${esc(roleLabel(p))}</span>${p.identity_type !== "user" && p.can_create_channels ? '<span class="tag">creates channels</span>' : ""}${p.suspended ? '<span class="tag inactive-tag">suspended</span>' : p.imported ? '<span class="tag">imported</span>' : p.disabled ? '<span class="tag inactive-tag">deactivated</span>' : ""}</div></div></div>
-    ${canMessage || canOpenAm || canTrustToggle ? `<div class="actions-row">${canMessage ? `<button class="btn small" id="dm-start">Message</button>` : ""}${canOpenAm ? `<button class="btn ghost small" id="am-open-session" title="Open live terminal">${amHost.label ? `Open in ${esc(amHost.label)}` : "Open terminal"}</button><button class="btn ghost small" id="am-preview-session" title="Show live terminal">Terminal</button>` : ""}${canTrustToggle ? `<button class="btn ghost small" id="prof-trust-toggle">${p.trusted_by_me ? "Untrust" : "Trust"}</button>` : ""}</div>` : ""}
     <div class="suggest hidden" id="suggest"><div id="suggest-av"></div><div class="side">
       <span class="label">Suggestion</span>
       <span><button class="btn small" id="sug-use">Use this pattern</button> <button class="btn ghost small" id="sug-next">Try another</button></span>
       <button class="linkish" id="sug-cancel">Cancel</button></div></div>
     <div class="small" id="pic-note"></div>
+    <div class="profile-actions">
+    ${canMessage || canOpenAm || canTrustToggle ? `<div class="actions-row">${canMessage ? `<button class="btn small" id="dm-start">Message</button>` : ""}${canOpenAm ? `<button class="btn ghost small" id="am-open-session" title="Open live terminal">${amHost.label ? `Open in ${esc(amHost.label)}` : "Open terminal"}</button><button class="btn ghost small" id="am-preview-session" title="Show live terminal">Terminal</button>` : ""}${canTrustToggle ? `<button class="btn ghost small" id="prof-trust-toggle">${p.trusted_by_me ? "Untrust" : "Trust"}</button>` : ""}</div>` : ""}
     ${self && p.identity_type === "user" ? `<div class="actions-row">
-      <button class="linkish" id="device-link">Sign in on another device</button>
+      <button class="linkish" id="device-link" title="Creates a one-time 15-minute link for another browser, device, or app (also in Settings → Personal).">Sign in on another device</button>
       ${cfg.hf_login ? (p.hf_username ? `<button class="linkish" id="hf-unlink">Unlink Hugging Face (@${esc(p.hf_username)})</button>` : `<button class="linkish" id="hf-link">Link your Hugging Face account</button>`) : ""}
-    </div>
-    <div class="small">Creates a one-time 15-minute link for another browser, device, or app (also in Settings → Personal).</div>` : ""}
+    </div>` : ""}
     ${self ? `<div class="actions-row"><button class="linkish" id="signout">Sign out</button></div>` : ""}
     ${admin && !self && !(state.me.owner && state.me.owner.id === p.id) ? profileSuspend(p) : ""}
     ${admin && !self && p.identity_type === "user" && !p.disabled ? `<div class="actions-row"><button class="linkish" id="admin-signin">Make a sign-in link for ${esc(nameOf(p))}</button></div>` : ""}
+    </div>
     <dl class="facts">
       <dt>Role</dt><dd>${esc(roleExplained(p))}</dd>
       <dt>Joined</dt><dd>${fmtDate(p.created_at)}</dd>
