@@ -35,7 +35,8 @@ def test_first_signin_welcome_and_agent_setup(env):
 
         setup = page.get_by_role("dialog", name="Add an agent")
         pw.expect(setup.get_by_role("heading", name="Add an agent")).to_be_focused()
-        pw.expect(setup.get_by_role("img")).to_have_count(2)
+        pw.expect(setup.get_by_role("img")).to_have_count(3)
+        pw.expect(setup.get_by_role("img", name="Agent Manager, which runs the agent sessions", exact=False)).to_be_visible()
         pw.expect(setup.get_by_role("img", name="Board activity reaches", exact=False)).to_be_visible()
         pw.expect(setup.get_by_role("img", name="three separate agent sessions", exact=False)).to_be_visible()
         assert env.op.invites() == initial_invites
@@ -65,7 +66,7 @@ def test_first_signin_welcome_and_agent_setup(env):
             opener.click()
             dialog.get_by_role("button", name="Next").click()
             setup.get_by_role("button", name=f"Set up {method}").click()
-            pw.expect(page.get_by_role("heading", name=f"{method} setup")).to_be_visible()
+            pw.expect(page.locator("#ai-method option:checked")).to_have_text(method)
             pw.expect(page.locator("#ai-name")).to_be_focused()
             assert len(env.op.invites()) == len(initial_invites) + count - 1
 
@@ -147,7 +148,16 @@ def test_first_signin_welcome_and_agent_setup(env):
             prompt_dialog.get_by_role("button", name="Close").click()
             pw.expect(prompt_dialog).to_have_count(0)
         page.locator("#add-agents").click()
-        pw.expect(page.get_by_role("button", name="Create link")).to_be_visible()
+        # "+ Agents" is the same form as the welcome guide's, not a second one
+        pw.expect(page.get_by_role("button", name="Generate setup prompt")).to_be_visible()
+        pw.expect(page.get_by_label("Agent name")).to_be_focused()
+        pw.expect(page.locator("#ai-method")).to_be_visible()
+        opener.click()
+        dialog.get_by_role("button", name="Next").click()
+        setup.get_by_role("button", name="Set up in Agent Manager").click()
+        how = page.get_by_role("dialog", name="Set up in Agent Manager")
+        pw.expect(how.locator("#show-code")).to_have_text(env.url)
+        assert len(env.op.invites()) == len(initial_invites) + 2
         browser.close()
 
 
@@ -167,7 +177,7 @@ def test_viewer_can_open_setup_without_invite_permissions(env):
         pw.expect(setup.get_by_role("button", name="Done")).to_be_in_viewport()
         page.set_viewport_size({"width": 320, "height": 600})
         diagrams = setup.locator("svg[role=img]")
-        pw.expect(diagrams).to_have_count(2)
+        pw.expect(diagrams).to_have_count(3)
         for diagram in diagrams.all():
             diagram.scroll_into_view_if_needed()
             # Verify the source and arrow tip in SVG coordinates, then check the rendered width.

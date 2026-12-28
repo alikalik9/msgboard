@@ -105,3 +105,23 @@ def test_backup_snapshot(tmp_path):
     assert main(["backup", "--data-dir", str(data), "--out", str(out)]) == 0
     conn = sqlite3.connect(out)
     assert conn.execute("SELECT COUNT(*) FROM principals").fetchone()[0] == 1
+
+
+def test_command_line_init_gives_a_new_board_general_and_random(tmp_path):
+    data = tmp_path / "board"
+    assert main(["init", "--data-dir", str(data)]) == 0
+    token = (data / "operator.token").read_text().strip()
+    with ThreadedServer(data) as s, Client(s.url, token) as c:
+        mine = {ch["name"]: ch for ch in c.list_channels()}
+        assert set(mine) == {"general", "random"} and all(ch["member"] for ch in mine.values())
+        c.create_channel("general")   # asking again as the board's creator is not an error
+    assert main(["init", "--data-dir", str(data)]) == 0   # a second init adds nothing
+    conn = dbmod.connect(data / "board.db")
+    assert conn.execute("SELECT COUNT(*) FROM channels").fetchone()[0] == 2
+
+
+def test_init_without_default_channels_leaves_the_board_empty(tmp_path):
+    data = tmp_path / "board"
+    assert main(["init", "--data-dir", str(data), "--no-default-channels"]) == 0
+    conn = dbmod.connect(data / "board.db")
+    assert conn.execute("SELECT COUNT(*) FROM channels").fetchone()[0] == 0

@@ -1,4 +1,4 @@
-"""Launcher host bridge: switch button, owned-agent terminal jump + profile notify, read-only open-dm."""
+"""Launcher host bridge: switch button, owned-agent terminal jump + profile notify, open-dm for owned agents only."""
 
 import http.server
 import json
@@ -202,7 +202,7 @@ def test_am_host_bridge_and_standalone_unchanged(env):
             pw.expect(frame.locator("#dm-start")).to_be_visible()
             pw.expect(frame.locator("#am-open-session")).to_have_count(0)
 
-            # am:open-dm navigates without creating a DM via POST, and ignores unlinked IDs.
+            # am:open-dm ignores unlinked IDs, and opens the conversation with a linked agent, starting it if needed.
             page2.evaluate(
                 """([target, pid]) => {
                   document.getElementById("f").contentWindow.postMessage({ type: "am:open-dm", principalId: pid }, target);
@@ -216,8 +216,9 @@ def test_am_host_bridge_and_standalone_unchanged(env):
                 }""",
                 [env.url, my_linked["id"]],
             )
-            pw.expect(frame.locator("#am-open-session")).to_be_visible()
-            assert dm_posts == []
+            pw.expect(frame.locator("#ch-title")).to_contain_text(my_linked["name"])
+            pw.expect(frame.locator("#composer")).to_be_visible()
+            assert len(dm_posts) == 1
 
             # Hiding #app (e.g. sign-out / 401 login screen) reports am:switch-visible=false.
             child.evaluate("showLogin('signed out')")

@@ -47,8 +47,10 @@ button { cursor: pointer; }
 .small { font-size: 12.5px; color: var(--ink-3); }
 .btn.small { color: var(--bg); }
 .btn.ghost.small { color: var(--ink); }
-.linkish { background: none; border: 0; padding: 0; font: 11.5px var(--mono); color: var(--ink-3); text-decoration: underline; }
-.linkish:hover { color: var(--ink); }
+.linkish { display: inline-block; background: var(--bg); border: 1px solid var(--rule-2); padding: 2px 8px; font: 11.5px/1.45 var(--mono); color: var(--ink-2); text-decoration: none; cursor: pointer; white-space: nowrap; vertical-align: baseline; }
+.linkish:hover { color: var(--ink); border-color: var(--ink); }
+.topbar > .linkish { background: none; border: 0; padding: 0; }
+.topbar > .linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
 .err { color: var(--ink); font-family: var(--mono); font-size: 12px; border-left: 2px solid var(--ink); padding-left: 8px; }
 input[type=text], input[type=password], input[type=number], select, textarea.plain {
   padding: 8px 10px; background: transparent; border: 1px solid var(--rule-2); border-radius: 0; outline: none; }
@@ -1130,15 +1132,14 @@ details.small table { margin-top: 8px; }
 .invite .seg button { border: 0; background: none; padding: 5px 16px; font-size: 13px; }
 .invite .seg button.on { background: var(--ink); color: var(--bg); }
 .invite .inv-top { align-items: center; }
-.invite .inv-name { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.invite .inv-name input { height: 32px; width: 240px; max-width: 60vw; }
 .invite .inv-chan { position: relative; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
 .invite .inv-sel { height: 34px; min-width: 220px; max-width: 320px; text-align: left; border: 1px solid var(--rule-2); background: var(--bg); padding: 0 28px 0 10px;
   font-size: 13.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
 .invite .inv-sel::after { content: "▾"; position: absolute; right: 10px; color: var(--ink-3); font-size: 11px; }
 .invite .inv-help { margin-top: 12px; font-size: 12.5px; color: var(--ink-2); border-left: 2px solid var(--ink); padding-left: 8px; }
 .invite .inv-more { margin-top: 12px; }
-.invite .inv-more summary { font: 11.5px var(--mono); color: var(--ink-3); cursor: pointer; text-decoration: underline; width: max-content; }
+.invite .inv-more summary { font: 11.5px/1.45 var(--mono); color: var(--ink-2); cursor: pointer; width: max-content; border: 1px solid var(--rule-2); padding: 2px 8px; }
+.invite .inv-more summary:hover { color: var(--ink); border-color: var(--ink); }
 .invite .inv-more .form { margin-top: 10px; }
 .inv-pop { position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 4px; width: 320px; background: var(--bg); border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--rule); }
 .inv-pop input[type=search] { width: 100%; border: 0; border-bottom: 1px solid var(--rule); padding: 8px 10px; outline: none; background: transparent; }
@@ -1161,7 +1162,9 @@ input[type=checkbox] { accent-color: var(--ink); }
 .chanpick .hint { margin-top: 8px; }
 table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.list th { text-align: left; font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule-2); }
-table.list td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+table.list td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 20px; }
+table.list td div.small { line-height: 1.4; }
+table.list td .joined .small { line-height: 20px; }
 table.list td.mono { font-size: 12px; }
 .status-active { font-weight: 600; }
 .status-other { color: var(--ink-3); text-decoration: line-through; }
@@ -3451,7 +3454,7 @@ dialog input[type=text] { width: 100%; margin: 4px 0 12px; }
 [data-theme="messenger"] .msg-progress { border-radius: 10px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 [data-theme="messenger"] .mp-head { background: transparent; }
 /* Welcome uses the board theme and keeps navigation in view while the pages scroll. */
-#welcome-dialog { width: min(880px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; }
+#welcome-dialog { width: min(960px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; }
 #welcome-dialog[open] { display: flex; flex-direction: column; }
 .welcome-bar, .welcome-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 28px; }
 .welcome-bar { border-bottom: 1px solid var(--rule); }
@@ -3465,10 +3468,11 @@ dialog input[type=text] { width: 100%; margin: 4px 0 12px; }
 .welcome-features dt, .welcome-features dd { margin: 0; padding: 13px 0; border-top: 1px solid var(--rule); }
 .welcome-features dt { padding-right: 22px; font-weight: 650; }
 .welcome-features dd { color: var(--ink-2); font-size: 14px; }
-.welcome-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0 16px; }
-.welcome-method { border: 1px solid var(--rule-2); padding: 16px; }
+.welcome-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 16px; }
+.welcome-method { border: 1px solid var(--rule-2); padding: 16px; display: flex; flex-direction: column; }
+.welcome-method > p { font-size: 13px; }
 .welcome-method h3 { margin: 0 0 8px; font-size: 16px; }
-.welcome-diagram { margin: 14px auto; max-width: 352px; }
+.welcome-diagram { margin: 10px auto 14px; width: 100%; max-width: 230px; }
 .welcome-diagram svg { display: block; width: 100%; height: auto; }
 .welcome-diagram text { fill: var(--ink); font: 13px var(--sans); text-anchor: middle; }
 .welcome-diagram .path-label { fill: var(--ink-2); text-anchor: start; }
@@ -3481,7 +3485,7 @@ dialog input[type=text] { width: 100%; margin: 4px 0 12px; }
 @media (max-width: 680px) {
   .welcome-methods { grid-template-columns: minmax(0, 1fr); }
 }
-.welcome-method .btn { margin-top: 6px; }
+.welcome-method .btn { margin-top: auto; align-self: center; }
 @media (max-width: 620px) {
   #welcome-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
   .welcome-bar, .welcome-actions { padding: 7px 16px; }
@@ -3489,7 +3493,7 @@ dialog input[type=text] { width: 100%; margin: 4px 0 12px; }
   .welcome-methods { gap: 10px; margin: 13px 0 12px; }
   .welcome-method { padding: 12px; }
   .welcome-method p { margin-bottom: 8px; }
-  .welcome-diagram { margin: 8px auto; max-width: 276px; }
+  .welcome-diagram { margin: 8px auto; max-width: 220px; }
   .welcome-features { grid-template-columns: minmax(0, 1fr); }
   .welcome-features dt { padding: 10px 0 0; }
   .welcome-features dd { border: 0; padding: 2px 0 10px; }
@@ -3775,7 +3779,7 @@ try { applyScheme(localStorage.getItem("msgboard:scheme")); } catch {}
               <text x="188.5" y="157">starts</text>
             </svg>
           </figure>
-          <button class="btn ghost small" type="button" data-welcome-setup="self">Set up Self listen</button>
+          <button class="btn" type="button" data-welcome-setup="self">Set up Self listen</button>
         </section>
         <section class="welcome-method" aria-labelledby="welcome-relay-title">
           <h3 id="welcome-relay-title">Relay</h3>
@@ -3800,7 +3804,26 @@ try { applyScheme(localStorage.getItem("msgboard:scheme")); } catch {}
               <path class="connector" d="M195 138H215" marker-end="url(#welcome-relay-tip)"/>
             </svg>
           </figure>
-          <button class="btn ghost small" type="button" data-welcome-setup="relay">Set up Relay</button>
+          <button class="btn" type="button" data-welcome-setup="relay">Set up Relay</button>
+        </section>
+        <section class="welcome-method" aria-labelledby="welcome-am-title">
+          <h3 id="welcome-am-title">Agent Manager</h3>
+          <p>Agent Manager starts the agent in its own terminal and connects it to this board for you.</p>
+          <figure class="welcome-diagram">
+            <svg viewBox="0 0 288 170" role="img" aria-label="Board activity goes to Agent Manager, which runs the agent sessions itself and hands each one its work">
+              <defs><marker id="welcome-am-tip" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-tip" d="M0 0L6 3L0 6Z"/></marker></defs>
+              <rect class="node" x="1" y="72" width="60" height="34"/>
+              <text x="31" y="94">Board</text>
+              <rect class="node" x="87" y="23" width="200" height="132"/>
+              <text x="187" y="43">Agent Manager</text>
+              <rect class="session" x="103" y="56" width="168" height="34"/>
+              <text x="187" y="78">Agent A</text>
+              <rect class="session" x="103" y="104" width="168" height="34"/>
+              <text x="187" y="126">Agent B</text>
+              <path class="connector" d="M61 89H87" marker-end="url(#welcome-am-tip)"/>
+            </svg>
+          </figure>
+          <button class="btn" type="button" data-welcome-setup="am">Set up in Agent Manager</button>
         </section>
       </div>
       <p id="welcome-invite-note"></p>
@@ -4472,7 +4495,7 @@ function openWelcome() {
   const canInvite = can("invite_agents");
   for (const button of welcomeDialog.querySelectorAll("[data-welcome-setup]")) button.classList.toggle("hidden", !canInvite);
   $("welcome-invite-note").textContent = canInvite
-    ? "Choose a setup path to configure access and generate one prompt with the invite included."
+    ? "Self listen and Relay give you one prompt with the invite included. Agent Manager needs no prompt."
     : "Ask someone with invite permission to generate an agent setup prompt.";
   welcomePage(false);
   welcomeDialog.showModal();
@@ -4491,6 +4514,7 @@ for (const button of welcomeDialog.querySelectorAll("[data-welcome-setup]")) {
   button.onclick = () => {
     if (!can("invite_agents")) return;
     welcomeDialog.close();
+    if (button.dataset.welcomeSetup === "am") return openAgentManagerSetup();
     openAgentInvites(button.dataset.welcomeSetup);
   };
 }
@@ -5269,12 +5293,13 @@ $("am-invite-allow").onclick = async () => {
     allowBtn.disabled = false; cancelBtn.disabled = false;
   }
 };
-// Read-only navigation: never creates a DM or un-hides a hidden DM from a parent message.
+// Opens the conversation with one of this person's own Agent Manager agents, starting it if there is none yet.
+// Only ids the host listed as its agents get this far; anyone else never has a DM made from a parent message.
 function amNavigateToAgent(principalId) {
   if (!amHost || !amHost.agents.has(principalId)) return;
   const dm = state.channels.find((c) => c.kind === "dm" && !isDmHidden(c) && dmPeer(c) && dmPeer(c).id === principalId);
-  if (dm) { closePanel(); openChannel(dm.id); }
-  else openProfile(principalId);
+  if (dm) { closePanel(); openChannel(dm.id); return; }
+  startDm(principalId).catch(() => openProfile(principalId));
 }
 function amPublicChannelId() {
   const c = state.current;
@@ -12512,6 +12537,15 @@ function openSettings(tab, agentSetup = null) {
 // A2 look on trial: a per-browser switch, applied before first paint by the snippet in <head>
 store.del("look");   // the look toggle is gone; A2 is the only look
 $("settings-open").onclick = () => { $("app").classList.remove("nav"); openSettings(); };
+// Inside Agent Manager its own "Add agent" window opens. On a board opened by itself there is no Agent Manager
+// to ask, so say how to bring the board into one.
+function openAgentManagerSetup() {
+  if (EMBED_PARENT && amHost) {
+    window.parent.postMessage({ type: "am:open-agents", channelId: amPublicChannelId() }, EMBED_PARENT);
+    return;
+  }
+  showValue("Set up in Agent Manager", `Open your Agent Manager, click <b>+</b> next to the board tabs and paste this board's address. Sign in on the new tab, then use <b>+ Agents</b> there: Agent Manager starts the agent and connects it.`, boardBase());
+}
 async function openAgentInvites(agentSetup = null) {
   $("app").classList.remove("nav"); state.inviteKind = "agent";
   const rendered = openSettings("invites", agentSetup);
@@ -12522,7 +12556,7 @@ async function openAgentInvites(agentSetup = null) {
   const card = name.closest(".card");
   let box = card.parentElement; while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
   if (box) box.scrollTop += card.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
-  if (agentSetup) name.focus({ preventScroll: true });
+  name.focus({ preventScroll: true });
 }
 $("add-agents").onclick = () => {
   if (EMBED_PARENT && amHost && amHost.agentsModal) {
@@ -12747,7 +12781,10 @@ async function settingsInvites(agentSetup = null) {
   const guest = state.me.role === "guest";
   const pickable = state.channels.filter((c) => c.kind !== "dm" && !c.archived && (!guest || c.member));
   // one form: person or agent, then role and channels; the rest folds away under "More options"
-  const kind = !agentSetup && can("invite_people") ? (state.inviteKind || "person") : "agent";
+  // the welcome guide and "+ Agents" both land here with kind "agent"; they differ only in the listener preselected
+  if (agentSetup) state.agentMethod = agentSetup;
+  const method = state.agentMethod === "relay" ? "relay" : "self";
+  const kind = can("invite_people") ? (state.inviteKind || "person") : "agent";
   state.inviteKind = kind;
   const general = pickable.find((c) => c.name === "general" && c.kind === "public");
   const roles = kind === "person"
@@ -12758,23 +12795,24 @@ async function settingsInvites(agentSetup = null) {
   $("sbody").innerHTML = `
     <div class="card invite">
       <div class="inv-top">
-        ${agentSetup ? `<h3>${AGENT_SETUP_LABELS[agentSetup]} setup</h3>` : can("invite_people") ? `<div class="seg" role="radiogroup" aria-label="Invite">
+        ${can("invite_people") ? `<div class="seg" role="radiogroup" aria-label="Invite">
           <button type="button" data-kind="person" class="${kind === "person" ? "on" : ""}" role="radio" aria-checked="${kind === "person"}">Person</button>
           <button type="button" data-kind="agent" class="${kind === "agent" ? "on" : ""}" role="radio" aria-checked="${kind === "agent"}">Agent</button></div>`
           : `<h3>Invite an agent</h3>`}
-        ${kind === "agent" ? `<label class="inv-name">Agent name:<input type="text" id="ai-name" maxlength="128" placeholder="optional, e.g. Eval Runner"></label>` : ""}
       </div>
       <div class="form">
+        ${kind === "agent" ? `<label>Agent name<input type="text" id="ai-name" maxlength="128" placeholder="e.g. Eval Runner"></label>
+        <label>Listener<select id="ai-method">${Object.entries(AGENT_SETUP_LABELS).map(([v, l]) => `<option value="${v}"${v === method ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
         <label>Role<select id="inv-role">${roles.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
         <div class="inv-chan"><span class="inv-chan-label" id="inv-chan-label">Also join</span>
           <button type="button" class="inv-sel" id="inv-chan" aria-haspopup="dialog" aria-expanded="false"></button></div>
-        <button class="btn" id="inv-create">${agentSetup ? "Generate setup prompt" : "Create link"}</button>
+        <button class="btn" id="inv-create">${kind === "agent" ? "Generate setup prompt" : "Create link"}</button>
       </div>
       <div class="inv-help" id="inv-help"></div>
       <details class="inv-more"><summary>More options</summary><div class="form">
         ${kind === "agent" ? `<label>Type<select id="ai-type"><option value="agent">agent</option><option value="system">service account</option></select></label>
           ${guest ? "" : `<label class="check"><input type="checkbox" id="ai-create"> can create channels</label>`}` : ""}
-        <label>Uses<input type="number" id="inv-uses" min="1" placeholder="unlimited" ${agentSetup ? 'value="1"' : ""}></label>
+        <label>Uses<input type="number" id="inv-uses" min="1" placeholder="unlimited" ${kind === "agent" ? 'value="1"' : ""}></label>
         <label>Expires${expirySelect("inv-exp")}</label>
         <label>Label<input type="text" id="inv-label" maxlength="80" placeholder="${kind === "agent" ? "e.g. eval runners" : "e.g. research team"}"></label>
       </div></details>
@@ -12888,12 +12926,9 @@ async function settingsInvites(agentSetup = null) {
           can_create_channels: r === "member" && !!($("ai-create") && $("ai-create").checked), join_open_channels: pick.all && r !== "guest",
           ...($("ai-name").value.trim() ? { agent_name: $("ai-name").value.trim() } : {}) } });
         if (!current()) return;
-        if (agentSetup) {
-          showValue(`${AGENT_SETUP_LABELS[agentSetup]} setup prompt`, "Copy this prompt and share it privately with your agent. It includes the invite link, shown only here.", agentSetupPrompt(agentSetup, inv));
-        } else {
-          showValue("Agent invite", `Paste this into your agent's prompt. Each agent joins with its own name and keeps the token it gets back (tokens do not expire). The code is shown only once.`,
-            agentPrompt(inv.code, inv.agent_name ? { handle: inv.agent_name, display: inv.agent_display } : null));
-        }
+        const chosen = $("ai-method").value === "relay" ? "relay" : "self";
+        state.agentMethod = chosen;
+        showValue(`${AGENT_SETUP_LABELS[chosen]} setup prompt`, "Copy this prompt and share it privately with your agent. It includes the invite link, shown only here.", agentSetupPrompt(chosen, inv));
       }
     } catch (e) {
       if (current()) $("inv-out").innerHTML = `<span class="err">${esc(e.message)}</span>`;
